@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html><head><title>Name to Gender</title>
+<style>body{font-family:Arial;text-align:center;background:#fff0f5;margin-top:80px}.box{background:white;width:380px;margin:auto;padding:30px;border-radius:15px;box-shadow:0 0 15px #ccc}input{padding:12px;width:90%;font-size:18px}button{padding:12px 20px;background:#ff4d6d;color:white;border:none;border-radius:8px;margin-top:10px;cursor:pointer}</style>
+</head><body>
+<div class="box">
+<h2>Peru tho Gender Telusuko 💡</h2>
+<form method="POST">{% csrf_token %}
+<input type="text" name="name" value="{{ name_input }}" placeholder="Peru raayi... ex: Renuka" required>
+<br><button type="submit">Check Gender</button>
+</form>
+{% if result %}
+<h3>Result: {{ result }}</h3>
+{% if "Unknown" in result %}
+<p>Ee peru theliyadu, neeku thelusa?</p>
+<form method="POST">{% csrf_token %}
+<input type="hidden" name="name" value="{{ name_input }}">
+<button type="submit" name="correct_gender" value="Male">Male 👨</button>
+<button type="submit" name="correct_gender" value="Female">Female 👩</button>
+</form>
+{% endif %}
+{% endif %}
+</div></body></html>
