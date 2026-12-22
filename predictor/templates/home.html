@@ -1,22 +1,71 @@
 <!DOCTYPE html>
-<html><head><title>Name to Gender</title>
-<style>body{font-family:Arial;text-align:center;background:#fff0f5;margin-top:80px}.box{background:white;width:380px;margin:auto;padding:30px;border-radius:15px;box-shadow:0 0 15px #ccc}input{padding:12px;width:90%;font-size:18px}button{padding:12px 20px;background:#ff4d6d;color:white;border:none;border-radius:8px;margin-top:10px;cursor:pointer}</style>
-</head><body>
-<div class="box">
-<h2>Peru tho Gender Telusuko 💡</h2>
-<form method="POST">{% csrf_token %}
-<input type="text" name="name" value="{{ name_input }}" placeholder="Peru raayi... ex: Renuka" required>
-<br><button type="submit">Check Gender</button>
+<html>
+<head>
+<title>Name Detective - Gender Prediction</title>
+<style>
+body{background:#0f0f1a;color:white;font-family:Arial;text-align:center;padding:30px}
+input[type="text"]{padding:12px;border-radius:10px;border:none;width:280px;font-size:16px}
+button{padding:12px 20px;border-radius:10px;border:none;background:#00ffcc;font-weight:bold;cursor:pointer;margin:5px}
+.card{background:#1a1a2e;padding:25px;border-radius:15px;border:2px solid #00ffcc;max-width:520px;margin:20px auto}
+.bar{background:#333;height:12px;border-radius:10px;margin-top:10px;overflow:hidden}
+.fill{background:#00ffcc;height:100%}
+.small{color:#aaa;font-size:12px}
+table{width:100%;border-collapse:collapse;margin-top:15px;color:white}
+th,td{border:1px solid #333;padding:10px;text-align:left}
+th{background:#00ffcc;color:black}
+.box{border:1px dashed #00ffcc;padding:20px;border-radius:15px;max-width:520px;margin:30px auto}
+</style>
+</head>
+<body>
+<h1>🔍 NAME DETECTIVE</h1>
+<p style="color:#ccc;">Predict Gender Instantly Based on Name</p>
+
+<form method="POST">
+{% csrf_token %}
+<input type="text" name="name" placeholder="Enter a name... e.g. Buddy" value="{{ name_input }}" required>
+<br><br>
+<button type="submit">Check Now</button>
 </form>
+
 {% if result %}
-<h3>Result: {{ result }}</h3>
-{% if "Unknown" in result %}
-<p>Ee peru theliyadu, neeku thelusa?</p>
-<form method="POST">{% csrf_token %}
+<div class="card">
+<h2>Result: {{ result }}</h2>
+{% if confidence %}
+<h3 style="color:#00ffcc;">Confidence: {{ confidence }}%</h3>
+<div class="bar"><div class="fill" style="width:{{ confidence }}%"></div></div>
+{% endif %}
+<p class="small">* Your name is not stored. Privacy Protected.</p>
+{% if result != "Unknown" %}
+<form method="POST">
+{% csrf_token %}
 <input type="hidden" name="name" value="{{ name_input }}">
-<button type="submit" name="correct_gender" value="Male">Male 👨</button>
-<button type="submit" name="correct_gender" value="Female">Female 👩</button>
+<p>Is this correct?</p>
+<button type="submit" name="correct_gender" value="Female">Female ✅</button>
+<button type="submit" name="correct_gender" value="Male">Male ✅</button>
 </form>
 {% endif %}
+</div>
 {% endif %}
-</div></body></html>
+
+<div class="box">
+<h3>📁 Bulk Check - For Companies</h3>
+<p class="small">Upload a CSV file with one name per line. Example:<br>Buddy<br>Priya<br>Rahul</p>
+<form method="POST" enctype="multipart/form-data">
+{% csrf_token %}
+<input type="file" name="csv_file" accept=".csv" required>
+<br><br>
+<button type="submit">Upload & Check All</button>
+</form>
+
+{% if bulk_results %}
+<table>
+<tr><th>Name</th><th>Gender</th><th>Confidence</th></tr>
+{% for r in bulk_results %}
+<tr><td>{{ r.name }}</td><td>{{ r.gender }}</td><td>{{ r.confidence }}%</td></tr>
+{% endfor %}
+</table>
+{% endif %}
+</div>
+
+</body>
+</html>
